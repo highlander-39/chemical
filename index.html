@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="시도별 온실가스 총배출량과 순배출량을 비교하는 화학연구원 진로 탐구">
+<title>지역별 온실가스 배출량 비교</title>
+<style>
+:root{--ink:#152f2d;--muted:#526966;--line:#d9e5e1;--green:#006f5a;--green2:#005341;--mist:#f0f8f5;--tint:#d9f1e8;--pop:#ec8041;--rust:#a74816;--ff:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;background:#fff;color:var(--ink);font:1rem/1.65 var(--ff);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit;letter-spacing:inherit}button,select,summary,input[type=range]{cursor:pointer}
+a{color:var(--green);text-underline-offset:4px}a:hover{text-decoration:underline}
+button{border:0;background:none;padding:0}button:hover{color:var(--green)}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+p,h1,h2,h3,dl,dd,figure{margin:0}h1,h2,h3{line-height:1.35;letter-spacing:-.052em}
+svg{display:block} .wrap{width:min(1152px,91%);margin:auto}
+.top{border-bottom:1px solid var(--line)}
+.nav,.brand,nav,.row,.actions,.author,.titleline,.choice,.tools,.legend,.metricTop,.key,.range,.tabletop,summary,footer .wrap,.stats,.labtitle{display:flex;align-items:center}
+.nav{min-height:68px;gap:2.5rem}.brand{font-size:1.12rem;font-weight:800;gap:9px;letter-spacing:-.055em;color:var(--ink);text-decoration:none}
+.brand:hover{text-decoration:none}.brand svg{width:35px;height:35px}
+nav{margin-left:auto;gap:1.9rem}nav a,.author{font-size:.91rem;font-weight:700;text-decoration:none;color:var(--muted)}.author{gap:.6rem;color:var(--ink);border-left:1px solid var(--line);padding-left:1.75rem}.author small{font-size:.88rem;color:var(--muted);font-weight:500}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:36px 0 28px}.hero-copy{position:relative;z-index:1}.titleline{font-size:.92rem;gap:11px;color:var(--green);font-weight:700}
+.titleline>span+span{display:inline-flex;align-items:center;gap:11px}.titleline>span+span:before{content:"";height:3px;width:3px;background:var(--green);border-radius:50%}
+h1{font-size:clamp(2.1rem,3.4vw,3rem);font-weight:800;letter-spacing:-.073em;margin:8px 0 13px}
+.question{color:#3c5552;font-size:1.055rem;line-height:1.75}.art{width:29%;max-width:326px;flex:none}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.metric{padding:18px 22px 17px;border-radius:17px;background:var(--mist);border:1px solid #dfede7}
+.metricTop{justify-content:space-between;font-weight:700;color:#375650;font-size:.96rem}.metricTop svg{width:23px;height:23px;stroke:var(--green);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.metricTop strong{color:var(--green);padding-left:.35em}
+.stats{gap:9px;align-items:baseline;margin-top:5px}.stats b{color:var(--green2);font-size:clamp(1.65rem,2.62vw,2.15rem);font-weight:800;line-height:1.35;letter-spacing:-.045em}.stats span{font-size:.86rem;font-weight:500;color:var(--muted)}
+.panel{border:1px solid var(--line);border-radius:20px;padding:25px 26px 19px}
+.row,.tools,.tabletop,footer .wrap{justify-content:space-between;gap:12px}
+h2{font-size:1.36rem}.choice{gap:3px;border-radius:12px;padding:4px;background:#f1f5f4}
+.choice button{color:#526663;font-size:.91rem;line-height:1.25;font-weight:700;padding:9px 16px;border-radius:9px;white-space:nowrap}
+.choice button[aria-pressed=true]{background:var(--green);color:white}.choice button[aria-pressed=false]:hover{background:#e0ebe8}
+.explorer{display:grid;grid-template-columns:minmax(0,1fr) 277px;gap:26px;margin-top:20px;align-items:stretch}
+figure{min-width:0}.tools{margin-bottom:8px;flex-wrap:wrap;font-size:.875rem;color:var(--muted);min-height:26px}
+.legend{gap:16px}.key{gap:6px}.key:before{content:"";display:block;width:11px;height:11px;border-radius:3px;background:var(--green)}
+.key.orange:before{background:var(--pop)}.key.dot:before{border-radius:50%}.key.trace:before{height:3px;width:18px}
+.viz{position:relative;isolation:isolate}#plot{width:100%;height:auto;overflow:visible;font:14px var(--ff);letter-spacing:0;touch-action:pan-y}
+#plot text{fill:var(--muted);pointer-events:none}#plot .axisname{fill:#405d56;font-weight:700}#plot .current{fill:var(--green2);font-weight:800}#plot .grid{stroke:#dce6e3;stroke-dasharray:3 4;stroke-width:1}
+#plot .floor{stroke:#9cb4ad;stroke-width:1}#plot .hit{cursor:pointer;fill:transparent;stroke:transparent;outline:none}
+#plot .hit:focus-visible{stroke:var(--green2);stroke-width:2;stroke-dasharray:4 2}
+#plot .hoverArea{fill:transparent;pointer-events:none}#plot .chosen .hoverArea{fill:#e2f3ec}#plot .region:hover .hoverArea{fill:#edf6f2}
+#plot .picked{stroke:var(--green);stroke-width:2.2;fill:white}
+#tip{position:absolute;pointer-events:none;z-index:5;width:205px;border-radius:12px;background:#123d35;color:#fff;padding:12px 15px;box-shadow:0 6px 18px #0a342528;font-size:.875rem;line-height:1.6;font-variant-numeric:tabular-nums}
+#tip div{display:flex;justify-content:space-between;gap:12px;color:#e3f6ed}#tip b{color:white}#tip strong{font-size:1rem}#tip small{font-size:.77rem;color:#d5e7e1;float:right;padding-top:2px}
+figcaption,.note{font-size:.88rem;color:var(--muted);margin-top:8px;line-height:1.6}
+.inspect{padding:19px 20px 16px;border-radius:15px;background:#f6f9f8;display:flex;flex-direction:column;gap:13px;min-width:0}
+.inspect label,.rangecap{font-size:.91rem;color:#45605c;font-weight:700}.loc{position:relative;margin-top:6px}
+select{width:100%;outline-offset:3px;appearance:none;background:white;border:1px solid #cadbd5;border-radius:10px;height:45px;padding:0 37px 0 13px;font-weight:800;color:var(--green2);font-size:1.11rem}
+.loc svg{position:absolute;top:14px;right:14px;pointer-events:none;width:18px;height:18px}
+.rankinfo{padding:0 2px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;color:var(--muted)}
+.rankinfo strong{font-size:1.36rem;color:var(--green);line-height:1.25}
+dl{padding:10px 2px;border-block:1px solid var(--line)}
+dl div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;line-height:1.95}
+dt{font-size:.94rem;color:var(--muted)}dd{font-size:1rem;font-weight:700;letter-spacing:-.02em}dl div:last-child dd{color:var(--green)}
+.range{gap:9px;margin-top:6px}.range button{flex-shrink:0;display:grid;place-items:center;border:1px solid #c5d8d0;background:white;width:34px;height:34px;border-radius:10px;color:var(--green)}
+.range button:disabled{cursor:default;opacity:.4}.range button svg{width:16px;height:16px}
+.range input{width:100%;min-width:0;accent-color:var(--green);margin:0;min-height:28px}
+.rangebox{margin-top:auto}.rangecap{display:flex;align-items:baseline;justify-content:space-between;font-size:.86rem}.rangecap span{font-weight:500}
+.explainer{font-size:.9rem;line-height:1.65;color:#405c56}.units{font-size:.82rem;color:var(--muted)}
+details{margin-top:19px;border-top:1px solid var(--line);padding-top:13px}
+summary{list-style:none;justify-content:space-between;font-weight:700;color:var(--green);font-size:.95rem;min-height:32px;gap:6px}
+summary::-webkit-details-marker{display:none}summary svg{width:19px;transition:transform .15s}
+details[open] summary svg{transform:rotate(180deg)}
+.tabletop{font-size:.875rem;color:var(--muted);margin:14px 0 8px}
+.textbtn{color:var(--green);font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:6px}
+.textbtn:hover{text-decoration:underline;text-underline-offset:4px}
+table{width:100%;border-collapse:collapse;font-size:.94rem;text-align:right;letter-spacing:-.015em}
+th,td{padding:8px 12px;border-bottom:1px solid #e4ebe8}th{background:#f1f7f5;color:#405c55;font-weight:700}
+td:first-child,th:first-child{text-align:left}tr.active td{background:#ebf6f1;color:var(--green2);font-weight:700}
+td button{font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:3px;min-width:34px;text-align:left}
+.below{display:grid;grid-template-columns:1.13fr 1fr;gap:42px;padding:34px 4px}
+.below article+article{border-left:1px solid var(--line);padding-left:36px}
+.below p{margin:10px 0;color:#405551;line-height:1.8}
+.below h2{font-size:1.24rem;margin-bottom:14px}
+.below strong{color:var(--green2)}.below a{font-weight:700}
+footer{border-top:1px solid var(--line);padding:18px 0 26px;color:var(--muted);font-size:.88rem}
+footer .wrap{flex-wrap:wrap}.actions{gap:18px}
+dialog{padding:20px;max-width:94vw;width:930px;max-height:90vh;border:1px solid var(--line);border-radius:16px;color:var(--ink);box-shadow:0 15px 50px #092e2425}
+dialog::backdrop{background:#061e1c80}textarea{font:14px/1.55 Consolas,monospace;resize:none;display:block;width:100%;height:60vh;padding:12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:var(--mist);margin:15px 0;white-space:pre}
+.primary{padding:8px 18px;border-radius:8px;color:white;background:var(--green);font-weight:bold;font-size:.93rem}.primary:hover{background:var(--green2);color:#fff}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:1030px){.wrap{width:94%}.metrics{gap:12px}.metric{padding:16px}.explorer{gap:18px;grid-template-columns:minmax(0,1fr) 253px}.panel{padding:20px}.art{width:25%}.stats{gap:6px}.stats span{font-size:.83rem}.titleline{font-size:.875rem}.hero{padding:30px 0 23px}.inspect{padding:16px}}
+@media(max-width:895px){.explorer{grid-template-columns:1fr}.inspect{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px 24px}.inspect .selectbox{grid-column:1;grid-row:1}.rankinfo{grid-column:1;grid-row:2}dl{grid-column:2;grid-row:1/3;border-block:0;border-left:1px solid var(--line);padding:0 0 0 22px}.rangebox{grid-column:1;grid-row:3}.explainer{grid-column:2;grid-row:3}.nav{gap:1.5rem}nav{gap:1rem}.author{padding-left:1.25rem}.art{width:23%}.stats{align-items:start;flex-direction:column;gap:2px}.metricTop{font-size:.9rem}.metricTop svg{width:20px;height:20px}.stats b{font-size:1.73rem}.below{gap:25px}.below article+article{padding-left:23px}}
+@media(max-width:700px){.wrap{width:91%}.hero{padding:25px 0 20px}.art,nav{display:none}.nav{justify-content:space-between;min-height:58px;gap:10px}.brand{font-size:1rem;gap:6px}.brand svg{width:30px;height:30px}.author{border:0;padding:0;gap:6px;font-size:.9rem}.author small{font-size:.84rem}.question{font-size:1rem}.titleline,.titleline>span+span{gap:7px}.titleline{font-size:.86rem;flex-wrap:wrap}h1{font-size:clamp(1.55rem,6.5vw,2.1rem);margin:9px 0}
+.metrics{grid-template-columns:1fr;gap:8px;margin-bottom:16px}.metric{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-radius:12px;gap:8px}.metricTop{font-size:.9rem;gap:9px;min-width:0;flex:1}.stats{flex:none}.metricTop svg{order:-1;flex-shrink:0}.metricTop strong{padding:0;display:block}.stats{text-align:right;align-items:end;gap:0;margin:0}.stats b{font-size:1.45rem}.stats span{font-size:.8rem}
+.panel{padding:16px 14px;border-radius:15px}.row{align-items:stretch;flex-direction:column}.choice{display:grid;grid-template-columns:1fr 1fr 1fr}.choice button{padding:10px 4px;font-size:.875rem}
+.explorer{margin-top:14px;gap:14px}.tools{gap:3px 14px;font-size:.82rem}.legend{gap:10px}.below{grid-template-columns:1fr;gap:20px;padding:26px 0}.below article+article{border:0;border-top:1px solid var(--line);padding:20px 0 0}h2,.below h2{font-size:1.15rem}.below p{margin:8px 0}.below h2{margin-bottom:8px}
+footer .wrap{flex-direction:column;align-items:start}.inspect{padding:14px;gap:10px 14px}.tabletop{flex-wrap:wrap;font-size:.82rem;gap:6px}td,th{padding:8px 4px}table{font-size:.84rem}.insightTitle{margin-top:18px}}
+@media(max-width:540px){.inspect{display:flex;align-items:stretch}.rangebox{order:5}dl{border-left:none;border-block:1px solid var(--line);padding:8px 2px}.metric{padding:11px 13px}.tabletop{align-items:start;flex-direction:column}.actions{gap:14px}.explainer{font-size:.89rem}.stats b{font-size:clamp(1.26rem,5.7vw,1.5rem)}.metricTop{gap:6px}.metricTop svg{width:18px}.metricTop strong{display:block}th,td{padding:8px 2px}table{font-size:.805rem;letter-spacing:-.035em}#plot{font-size:13px}.note,figcaption{font-size:.85rem}.units{font-size:.8rem}.row{gap:10px}.textbtn{font-size:.875rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{nav,.art,.actions,.rangebox,details,#tip,dialog{display:none!important}.wrap{width:100%}.metric,.panel,article,figure{break-inside:avoid}.panel{padding:12px}.hero{padding:14px 0}.below{padding:20px 0}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="top" id="overview">
+  <div class="wrap nav">
+    <a class="brand" href="#overview"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#006f5a"/><path d="M13 7.5h10M15 8v8L8.5 26a1.6 1.6 0 0 0 1.5 2.4h16a1.6 1.6 0 0 0 1.5-2.4L21 16V8M13 20c4-2 7 2 10 0" stroke="white" fill="none" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="24" r="1.6" fill="#fff"/><circle cx="21" cy="25.5" r="1.2" fill="#fff"/></svg>데이터 탐구실</a>
+    <nav aria-label="페이지 목차"><a href="#overview">탐구 개요</a><a href="#analysis">그래프</a><a href="#results">탐구 결과</a><a href="#sources">자료 출처</a></nav>
+    <div class="author"><small id="student"></small><span id="author"></span></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-copy">
+      <div class="titleline"><span id="career"></span><span id="scope"></span></div>
+      <h1 id="title">지역별 온실가스 배출량 비교</h1>
+      <p class="question">총배출량이 많은 지역은 순배출량도 많을까? <wbr>두 값의 차이가 가장 큰 지역은 어디일까?</p>
+    </div>
+    <svg class="art" viewBox="0 0 330 153" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 136Q24 88 80 93Q111 22 179 52Q245 5 284 78Q321 91 322 136Z" fill="#eef8f4"/>
+      <path d="M29 131C75 82 107 119 147 101S232 61 303 112V136H29Z" fill="#d5eee5"/>
+      <g stroke="#14745e" stroke-width="2">
+        <path d="M24 137H319M74 137V89h25v48m-20-48 2-40h11l2 40M115 106l3-72h14l4 70" fill="#fff"/>
+        <path d="M82 60h10m-11 9h12m25-22h14m-14 8h15"/>
+        <path d="M50 137V101L77 88v14l27-14v14l26-14v49Z" fill="#f9fffc"/>
+        <path d="M59 111h9v9h-9zm18 0h9v9h-9zm18 0h9v9h-9zm18 0h9v9h-9z" fill="#89c9b3" stroke-width="1.3"/>
+        <path d="M131 137v-35h22v35m-14-35V70h27V55h17" stroke-width="2.7"/>
+        <path d="M152 137V90q0-10 10-10h15q10 0 10 10v47Z" fill="#f8fffc"/>
+        <path d="M152 96h35m-35 28h35m-19-44V70h19"/>
+        <path d="M253 70v29l21 31q3 7-5 7h-76q-8 0-4-7l21-31V70Z" fill="white"/>
+        <path d="M206 70h51" stroke-width="4"/>
+        <path d="M205 112q9-5 24 0t28 0l12 19q1 2-3 2h-69q-4 0-2-3Z" fill="#55ad91" stroke="none"/>
+        <path d="M232 113q-3-15 15-20 2 15-15 20Zm-1-3q0-16-18-18 1 14 18 18Z" fill="#b1e2ce"/>
+        <path d="M232 118q1-13 7-17m-8 9-9-10"/>
+        <path d="M271 137q0-13 9-16 3-11 15-10 13 2 12 15 6 3 6 11Z" fill="#a9deca"/>
+        <path d="M11 137q1-13 12-15 4-16 16-11 10 3 9 14 9 4 9 12Z" fill="#8ed1ba"/>
+      </g>
+      <path d="M86 40Q84 20 103 17m25 9Q153-6 195 28M208 41q25 4 23 21" stroke="#3c957b" stroke-width="2.2" stroke-dasharray="2 6"/>
+      <g stroke="#00705b" stroke-width="2"><path d="m179 40 25-14 24 14M178 46l26-14 25 14"/><circle cx="204" cy="28" r="11" fill="#00705b"/><circle cx="177" cy="44" r="8" fill="white"/><circle cx="231" cy="44" r="8" fill="white"/></g>
+      <circle cx="283" cy="46" r="14" fill="#f5a16a"/><path d="M263 91h34m-20-10h31" stroke="#9dd7c2" stroke-width="2"/>
+    </svg>
+  </section>
+  <section class="metrics" aria-label="핵심 수치">
+    <article class="metric">
+      <div class="metricTop"><span>총배출량이 가장 많은 지역 <strong id="highPlace"></strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 3V9l6 3 1-9h4l1 18ZM7 16v1m5-1v1m5-1v1"/></svg></div>
+      <div class="stats"><b id="high"></b><span class="u"></span></div>
+    </article>
+    <article class="metric">
+      <div class="metricTop"><span>총배출량과 순배출량의 상관계수</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16 20 4"/><circle cx="8" cy="10" r="1.2"/><circle cx="18" cy="11" r="1.2"/><circle cx="14" cy="16" r="1.2"/></svg></div>
+      <div class="stats"><b id="corr"></b><span id="relation"></span></div>
+    </article>
+    <article class="metric">
+      <div class="metricTop"><span>차이가 가장 큰 지역 <strong id="gapPlace"></strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V4h5v17m4 0V12h5v9M14 4h6m-3 0v5"/></svg></div>
+      <div class="stats"><b id="maxGap"></b><span class="u"></span></div>
+    </article>
+  </section>
+  <section id="analysis" class="panel" aria-labelledby="exploreTitle">
+    <div class="row">
+      <h2 id="exploreTitle">시도별 배출량 살펴보기</h2>
+      <div class="choice" role="group" aria-label="그래프 선택">
+        <button type="button" data-mode="both" aria-pressed="true">배출량 비교</button>
+        <button type="button" data-mode="gap" aria-pressed="false">두 값의 차이</button>
+        <button type="button" data-mode="scatter" aria-pressed="false">상관관계</button>
+      </div>
+    </div>
+    <div class="explorer">
+      <figure>
+        <div class="tools"><div id="legend" class="legend"></div><span class="units" id="unitText"></span></div>
+        <div class="viz" id="viz"><svg id="plot" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="시도별 온실가스 배출량 그래프"></svg><div id="tip" role="tooltip" hidden></div></div>
+        <figcaption id="hint"></figcaption>
+      </figure>
+      <aside class="inspect" aria-label="선택한 지역의 통계">
+        <div class="selectbox"><label for="region">지역 선택</label>
+          <div class="loc"><select id="region"></select><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        </div>
+        <div class="rankinfo"><span id="rankTitle"></span><strong id="rank"></strong></div>
+        <dl aria-live="polite" aria-atomic="true"><div class="sr" id="selectedName"></div><div><dt>총배출량</dt><dd id="gross"></dd></div><div><dt>순배출량</dt><dd id="net"></dd></div><div><dt>두 값의 차이</dt><dd id="gap"></dd></div></dl>
+        <p class="explainer" id="regionInsight"></p>
+        <div class="rangebox">
+          <div class="rangecap"><label for="slider" id="rankOrder">총배출량 순서</label><span id="counter"></span></div>
+          <div class="range">
+            <button id="prev" aria-label="이전 지역"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></button>
+            <input id="slider" type="range" step="1">
+            <button id="next" aria-label="다음 지역"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <p class="note">순배출량은 총배출량에 토지 이용과 산림 등의 배출량과 흡수량을 반영한 값이다. 이 그래프에서 차이는 총배출량에서 순배출량을 뺀 값이다.</p>
+    <details id="detail"><summary><span id="showAll"></span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg></summary>
+      <div class="tabletop"><span id="tableInfo"></span><button class="textbtn" id="download">자료 내려받기 (CSV)</button></div>
+      <table><caption class="sr">지역별 배출량 원자료와 계산한 차이</caption>
+        <thead><tr><th scope="col">지역</th><th scope="col">총배출량</th><th scope="col">순배출량</th><th scope="col">차이</th></tr></thead><tbody id="allRows"></tbody>
+      </table>
+    </details>
+  </section>
+  <section class="below" id="results">
+    <article><h2>알게 된 점과 나의 계획</h2><p id="finding"></p><p id="example"></p><p id="plan"></p></article>
+    <article id="sources"><h2>데이터 출처와 한계</h2>
+      <p id="source"></p><p id="limit"></p><p>같은 해의 총배출량과 순배출량을 비교했으므로, 두 값의 차이로 전년 대비 감축량을 알 수는 없다.</p>
+    </article>
+  </section>
+</main>
+<footer><div class="wrap"><span id="byline"></span><div class="actions"><button id="codeOpen" class="textbtn">HTML 코드 보기</button><button id="saveHtml" class="textbtn">HTML 저장</button></div></div></footer>
+<dialog id="codeView" aria-labelledby="codeTitle">
+  <div class="row"><h2 id="codeTitle">전체 HTML 코드</h2><button class="textbtn" id="closeCode">닫기</button></div>
+  <textarea aria-label="웹페이지 전체 코드" id="codeText" readonly wrap="off" spellcheck="false"></textarea>
+  <div class="row"><span role="status" id="copied"></span><button class="primary" id="copy">전체 복사</button></div>
+</dialog>
+<noscript>그래프와 지역별 수치를 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+
+<script>
+// 출처 정보와 관측값은 이 배열에서만 관리한다. 각 행은 지역, 총배출량, 순배출량 순이다.
+const DATA = [
+  { year:2023, since:2010, author:"강태민", number:"10602", career:"화학연구원",
+    agency:"기후에너지환경부", unit:"천 tCO₂eq", source:"https://kosis.kr/search/search.do#",
+    plan:"화학연구원을 꿈꾸는 나는 이산화탄소를 포집하는 흡수제에 관심이 있다. 같은 양을 포집한 뒤 흡수제를 다시 쓰려면 어떤 물질이 에너지를 가장 적게 쓰는지 비교해 보고 싶다." },
+  ["충남", 137910.49, 135957.26],
+  ["전남", 91255.73, 88307.89],
+  ["경기", 85291.13, 82581.28],
+  ["강원", 60869.33, 50690.82],
+  ["경남", 53956.98, 49480.34],
+  ["경북", 46708.01, 38487.66],
+  ["인천", 46575.68, 46327.99],
+  ["울산", 42099.17, 41709.45],
+  ["충북", 24783.21, 22018.13],
+  ["서울", 23553.72, 23473.19],
+  ["전북", 19551.26, 16722.06],
+  ["부산", 14260.09, 14053.90],
+  ["대구", 10018.52, 9426.20],
+  ["대전", 5528.64, 5365.60],
+  ["광주", 5190.12, 5124.70],
+  ["제주", 4394.31, 3933.24],
+  ["세종", 2794.88, 2661.25],
+  ["기타", 34624.69, 33413.62]
+];
+const [meta,...original]=DATA;
+const get=id=>document.getElementById(id);
+const set=(id,v)=>{get(id).textContent=v};
+const fmt=(n,d=2)=>n.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cents=v=>Math.round(v*100);
+const rows=original.filter(r=>r[0]!=='기타').map(([name,total,net])=>({
+  name,total,net,gap:(cents(total)-cents(net))/100
+}));
+const sortBy=k=>[...rows].sort((a,b)=>b[k]-a[k]);
+const grossOrder=sortBy('total'),gapOrder=sortBy('gap'),topGross=grossOrder[0],topGap=gapOrder[0];
+const count=rows.length;
+const mean=k=>rows.reduce((s,r)=>s+cents(r[k]),0)/(100*count);
+const xAvg=mean('total'),yAvg=mean('net');
+const xx=rows.reduce((s,r)=>s+(r.total-xAvg)**2,0);
+const yy=rows.reduce((s,r)=>s+(r.net-yAvg)**2,0);
+const xy=rows.reduce((s,r)=>s+(r.total-xAvg)*(r.net-yAvg),0);
+const corr=xy/Math.sqrt(xx*yy), slope=xy/xx, intercept=yAvg-slope*xAvg;
+const desc=corr>=.9?'강한 양의 상관관계':corr>0?'양의 상관관계':corr<0?'음의 상관관계':'선형 상관 없음';
+const unit=meta.unit;
+// 정적인 원문을 보존해 코드 복사와 오프라인 저장에 같은 파일을 사용한다.
+const originalHtml='<!doctype html>\n'+document.documentElement.outerHTML.replace(/<\/script>\s*<\/body>\s*<\/html>$/i,'</scr'+'ipt>\n</body>\n</html>');
+let mode='both',order=grossOrder,selected=grossOrder.find(r=>r.name==='대전')||topGross;
+let activeTip=null,tipTimer=null;
+const plot=get('plot'),viz=get('viz'),tip=get('tip'),slider=get('slider'),region=get('region');
+const dataLabel=r=>r.name+' 총배출량 '+fmt(r.total)+', 순배출량 '+fmt(r.net)+', 차이 '+fmt(r.gap)+' '+unit;
+set('student',meta.number);set('author',meta.author);set('career',meta.career+' 진로 탐구');
+set('scope',meta.year+'년 전국 '+count+'개 시도의 직접 배출량');
+set('highPlace',topGross.name);set('high',fmt(topGross.total));
+set('gapPlace',topGap.name);set('maxGap',fmt(topGap.gap));
+set('corr',fmt(corr,3));set('relation',desc);
+document.querySelectorAll('.u').forEach(e=>e.textContent=unit);
+set('unitText','단위 · '+unit+' (이산화탄소 환산 천 톤)');
+set('showAll',count+'개 시도 전체 자료 보기');set('tableInfo','총배출량이 많은 순서 · '+unit);
+get('finding').innerHTML='총배출량이 많은 지역일수록 순배출량도 대체로 많았다. <strong>총배출량은 '+topGross.name+'이 가장 많았고, 두 값의 차이는 '+topGap.name+'이 가장 컸다.</strong>';
+const gb=rows.find(r=>r.name==='경북'),ic=rows.find(r=>r.name==='인천');
+set('example',gb&&ic?gb.name+'의 총배출량은 '+ic.name+'보다 '+fmt(gb.total-ic.total)+' '+unit+' 많았지만, 순배출량은 오히려 '+fmt(ic.net-gb.net)+' '+unit+' 적었다. 어떤 배출량을 비교하느냐에 따라 지역 순위가 달라졌다.':'(작성 필요)');
+set('plan',meta.plan.trim()||'(작성 필요)');
+get('source').innerHTML=meta.agency+'의 <a href="'+meta.source+'" target="_blank" rel="noopener noreferrer">국가온실가스통계</a>('+meta.since+'~'+meta.year+'년) 중 국가통계포털(KOSIS)의 ‘국가 온실가스 지역별 배출량(직접)’ 자료를 사용했다.';
+set('limit','분석 범위는 '+meta.year+'년 '+count+'개 시도다. 특정 지역으로 분류할 수 없는 ‘기타’는 제외했다. 한 해의 합계만으로는 지역별 차이가 생긴 원인이나 연도별 추세를 판단하기 어렵다.');
+set('byline',meta.career+' 진로 탐구 · '+meta.number+' '+meta.author);
+get('allRows').innerHTML=grossOrder.map((r,i)=>'<tr data-row="'+r.name+'"><td><button type="button" data-i="'+i+'" aria-label="'+r.name+' 그래프에서 보기">'+r.name+'</button></td><td>'+fmt(r.total)+'</td><td>'+fmt(r.net)+'</td><td>'+fmt(r.gap)+'</td></tr>').join('');
+get('allRows').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  choose(grossOrder[Number(b.dataset.i)]);get('analysis').scrollIntoView({block:'start'});
+});
+function resetOrder(){
+  order=mode==='gap'?gapOrder:grossOrder;
+  region.replaceChildren(...order.map(r=>new Option(r.name,r.name)));
+  slider.min=0;slider.max=count-1;
+  set('rankOrder',mode==='gap'?'차이가 큰 순서':'총배출량 순서');
+  set('rankTitle',(mode==='gap'?'차이':'총배출량')+' 순위');
+}
+function hideTip(){
+  clearTimeout(tipTimer);tip.hidden=true;activeTip=null;
+}
+function showTip(index,temporary=false){
+  const r=order[index],el=plot.querySelector('[data-idx="'+index+'"]');
+  if(!el)return;
+  clearTimeout(tipTimer);
+  tip.innerHTML='<small>'+unit+'</small><strong>'+r.name+'</strong>'+[['총배출량',r.total],['순배출량',r.net],['차이',r.gap]].map(([k,v])=>'<div><span>'+k+'</span><b>'+fmt(v)+'</b></div>').join('');
+  activeTip=index;tip.hidden=false;
+  const scale=viz.clientWidth/plot.viewBox.baseVal.width;
+  const x=Number(el.dataset.x)*scale,y=Number(el.dataset.y)*scale;
+  const left=x+15+tip.offsetWidth<viz.clientWidth?x+15:x-tip.offsetWidth-15;
+  tip.style.left=Math.min(viz.clientWidth-tip.offsetWidth,Math.max(0,left))+'px';
+  tip.style.top=Math.min(viz.clientHeight-tip.offsetHeight,Math.max(0,y-tip.offsetHeight*.55))+'px';
+  if(temporary)tipTimer=setTimeout(hideTip,3400);
+}
+function updatePanel(){
+  const p=order.indexOf(selected);
+  region.value=selected.name;slider.value=p;
+  slider.setAttribute('aria-valuetext',selected.name+' '+(p+1)+'위');
+  set('counter',(p+1)+' / '+count);set('rank',(p+1)+'위');
+  set('selectedName',selected.name+' · '+unit);set('gross',fmt(selected.total));set('net',fmt(selected.net));set('gap',fmt(selected.gap));
+  set('regionInsight',mode==='gap'?'두 값의 차이는 이 지역 총배출량의 '+fmt(selected.gap/selected.total*100,1)+'%다.':'총배출량은 시도 평균('+fmt(xAvg)+')의 '+fmt(selected.total/xAvg*100,1)+'%다.');
+  get('prev').disabled=p===0;get('next').disabled=p===count-1;
+  document.querySelectorAll('[data-row]').forEach(e=>e.classList.toggle('active',e.dataset.row===selected.name));
+  plot.querySelectorAll('.region').forEach(g=>{
+    const yes=Number(g.dataset.idx)===p;
+    g.classList.toggle('chosen',yes);
+    const h=g.querySelector('.hit');h.setAttribute('aria-pressed',String(yes));
+    const label=g.querySelector('text');if(label)label.classList.toggle('current',yes);
+  });
+  if(mode==='scatter'){
+    const r=plot.querySelector('.region.chosen');
+    if(r){
+      const ring=get('ring');ring.setAttribute('cx',r.dataset.x);ring.setAttribute('cy',r.dataset.y);
+      const txt=get('scatterName'),x=Number(r.dataset.x),y=Number(r.dataset.y),nearEnd=x>plot.viewBox.baseVal.width-80;
+      txt.setAttribute('x',nearEnd?x-13:x+13);txt.setAttribute('y',y-10);
+      txt.setAttribute('text-anchor',nearEnd?'end':'start');txt.textContent=selected.name;
+    }
+  }
+}
+function choose(r){if(!r)return;hideTip();selected=r;updatePanel()}
+region.addEventListener('change',()=>choose(order.find(r=>r.name===region.value)));
+slider.addEventListener('input',()=>choose(order[Number(slider.value)]));
+get('prev').onclick=()=>choose(order[order.indexOf(selected)-1]);
+get('next').onclick=()=>choose(order[order.indexOf(selected)+1]);
+function scaleFor(maxValue,goal){
+  const ratio=maxValue/goal,pow=10**Math.floor(Math.log10(ratio));
+  const step=[1,1.5,2,2.5,3,4,5,6,8,10].find(k=>k*pow>=ratio)*pow;
+  const end=Math.ceil(maxValue/step)*step;
+  return {end,step};
+}
+const line=(x1,y1,x2,y2,cl='grid')=>'<line class="'+cl+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
+const textAt=(x,y,t,a='middle',cl='')=>'<text class="'+cl+'" x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+t+'</text>';
+const rect=(x,y,w,h,fill,rad=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+Math.min(rad,w/2,h/2)+'" fill="'+fill+'"/>';
+const startGroup=(i,x,y)=>'<g class="region" data-idx="'+i+'" data-x="'+x+'" data-y="'+y+'">';
+const endGroup=(i,shape)=>'<'+shape+' class="hit" tabindex="0" role="button" aria-label="'+dataLabel(order[i])+'"/></g>';
+function drawBars(w,compact){
+  const gapMode=mode==='gap',max=gapMode?topGap.gap:topGross.total;
+  const {end,step}=scaleFor(max,compact?Math.max(3,Math.floor((w-62)/70)):6);
+  const dims=compact?{l:39,r:w-27,t:34,b:34+count*32}:{l:68,r:w-5,t:32,b:293};
+  const {l,r,t,b}=dims,h=compact?b+61:b+56;
+  let out='',g='';
+  if(compact){
+    out+=textAt(2,17,'지역','start','axisname')+textAt(r,17,gapMode?'차이':'배출량','end','axisname');
+    for(let k=0;k<=end;k+=step){
+      const x=l+(r-l)*k/end;out+=line(x,t,x,b,k?'grid':'floor')+textAt(x,b+20,fmt(k,0));
+    }
+    out+=textAt((l+r)/2,b+46,(gapMode?'차이':'배출량')+' ('+unit+')','middle','axisname');
+    order.forEach((d,i)=>{
+      const y=t+(i+.5)*(b-t)/count,f=v=>(r-l)*v/end;
+      g+=startGroup(i,l+f(gapMode?d.gap:d.total),y);
+      g+='<rect class="hoverArea" x="0" y="'+(y-15)+'" width="'+w+'" height="30" rx="6"/>';
+      g+=textAt(l-10,y+4,d.name,'end');
+      if(gapMode)g+=rect(l,y-7,f(d.gap),14,'var(--green)',3);
+      else g+=rect(l,y-9,f(d.total),8,'var(--green)',2)+rect(l,y+1,f(d.net),8,'var(--pop)',2);
+      g+=endGroup(i,'rect x="0" y="'+(y-16)+'" width="'+w+'" height="32"');
+    });
+  }else{
+    out+=textAt(0,15,(gapMode?'차이':'배출량')+' ('+unit+')','start','axisname');
+    for(let k=0;k<=end;k+=step){
+      const y=b-(b-t)*k/end;
+      out+=line(l,y,r,y,k?'grid':'floor')+textAt(l-10,y+5,fmt(k,0),'end');
+    }
+    const band=(r-l)/count,a=Math.min(15,band*.32),scale=v=>(b-t)*v/end;
+    order.forEach((d,i)=>{
+      const x=l+(i+.5)*band,y=b-scale(gapMode?d.gap:d.total);
+      g+=startGroup(i,x,y);
+      g+='<rect class="hoverArea" x="'+(x-band*.48)+'" y="'+(t-5)+'" width="'+(band*.96)+'" height="'+(b-t+34)+'" rx="7"/>';
+      if(gapMode)g+=rect(x-a*.88,y,a*1.76,scale(d.gap),'var(--green)',3);
+      else g+=rect(x-a-1.5,y,a,scale(d.total),'var(--green)',2.5)+rect(x+1.5,b-scale(d.net),a,scale(d.net),'var(--pop)',2.5);
+      g+=textAt(x,b+20,d.name);
+      g+=endGroup(i,'rect x="'+(x-band/2)+'" y="'+(t-5)+'" width="'+band+'" height="'+(b-t+34)+'"');
+    });
+    out+=textAt((l+r)/2,b+49,'지역','middle','axisname');
+  }
+  return {out:out+g,h};
+}
+function drawScatter(w,compact){
+  const {end,step}=scaleFor(topGross.total,compact?3:5);
+  const l=compact?58:70,r=w-(compact?25:31),t=38,b=compact?309:293,h=b+56;
+  const x=v=>l+v*(r-l)/end,y=v=>b-v*(b-t)/end;
+  let out=textAt(0,15,'순배출량 ('+unit+')','start','axisname');
+  for(let k=0;k<=end;k+=step){
+    out+=line(x(k),t,x(k),b,k?'grid':'floor')+line(l,y(k),r,y(k),k?'grid':'floor');
+    out+=textAt(l-8,y(k)+4,fmt(k,0),'end')+textAt(x(k),b+20,fmt(k,0));
+  }
+  out+=textAt((l+r)/2,b+49,'총배출량 ('+unit+')','middle','axisname');
+  const start=Math.max(0,-intercept/slope),finish=Math.min(end,(end-intercept)/slope);
+  out+='<line x1="'+x(start)+'" y1="'+y(slope*start+intercept)+'" x2="'+x(finish)+'" y2="'+y(slope*finish+intercept)+'" stroke="var(--pop)" stroke-width="2.6" stroke-linecap="round"/>';
+  order.forEach((d,i)=>{
+    const cx=x(d.total),cy=y(d.net);
+    out+=startGroup(i,cx,cy)+'<circle cx="'+cx+'" cy="'+cy+'" r="'+(compact?4.3:5.6)+'" fill="var(--green)" stroke="white" stroke-width="1.3"/>';
+    out+=endGroup(i,'circle cx="'+cx+'" cy="'+cy+'" r="9"');
+  });
+  out+='<g pointer-events="none"><circle id="ring" r="9" stroke-width="2.2" stroke="var(--green)" fill="none"/><text id="scatterName" class="current" stroke="white" stroke-width="4" paint-order="stroke"></text></g>';
+  return {out,h};
+}
+function render(){
+  hideTip();const w=Math.round(viz.clientWidth);if(!w)return;
+  const small=w<610;
+  const result=mode==='scatter'?drawScatter(w,small):drawBars(w,small);
+  plot.setAttribute('viewBox','0 0 '+w+' '+result.h);
+  plot.setAttribute('aria-label',mode==='scatter'?'시도별 총배출량과 순배출량의 산점도':mode==='gap'?'시도별 총배출량과 순배출량의 차이':'시도별 총배출량 및 순배출량 막대그래프');
+  plot.innerHTML=result.out;
+  const legend={both:'<span class="key">총배출량</span><span class="key orange">순배출량</span>',gap:'<span class="key">총배출량 − 순배출량</span>',scatter:'<span class="key dot">시도별 배출량</span><span class="key trace orange">추세선</span>'};
+  get('legend').innerHTML=legend[mode];
+  set('hint',mode==='scatter'?'점 하나가 시도 한 곳이다. 점이 겹치면 지역 선택 메뉴에서 확인할 수 있다.':(mode==='gap'?'차이가 큰':'총배출량이 많은')+' 순서다. 막대에 마우스를 올리거나 눌러 값을 확인할 수 있다.');
+  updatePanel();
+}
+function nearest(e){
+  const g=e.target.closest('[data-idx]');
+  if(mode!=='scatter')return g?+g.dataset.idx:-1;
+  const b=plot.getBoundingClientRect(),scale=plot.viewBox.baseVal.width/b.width;
+  const x=(e.clientX-b.left)*scale,y=(e.clientY-b.top)*scale;
+  let idx=-1,min=20;
+  plot.querySelectorAll('.region').forEach(el=>{
+    const d=Math.hypot(+el.dataset.x-x,+el.dataset.y-y);
+    if(d<min){idx=+el.dataset.idx;min=d}
+  });return idx;
+}
+plot.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const i=nearest(e);if(i<0)hideTip();else if(i!==activeTip)showTip(i);
+});
+plot.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')hideTip()});
+plot.addEventListener('click',e=>{
+  const i=nearest(e);if(i<0){hideTip();return}choose(order[i]);showTip(i,true);
+});
+plot.addEventListener('keydown',e=>{
+  const g=e.target.closest('[data-idx]');if(!g)return;
+  const i=+g.dataset.idx;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(order[i]);showTip(i,true)}
+  if(e.key==='Escape')hideTip();
+  if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){
+    e.preventDefault();const dir=['ArrowRight','ArrowDown'].includes(e.key)?1:-1;
+    const j=Math.max(0,Math.min(count-1,i+dir));
+    plot.querySelector('[data-idx="'+j+'"] .hit').focus();
+  }
+});
+plot.addEventListener('focusin',e=>{const g=e.target.closest('[data-idx]');if(g)showTip(+g.dataset.idx)});
+plot.addEventListener('focusout',hideTip);
+document.addEventListener('pointerdown',e=>{if(!viz.contains(e.target))hideTip()});
+document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{
+  mode=btn.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  resetOrder();render();
+}));
+function save(content,name,type){
+  const blob=new Blob([content],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+get('download').onclick=()=>save('\uFEFF'+['지역,총배출량,순배출량,차이',...grossOrder.map(r=>[r.name,r.total.toFixed(2),r.net.toFixed(2),r.gap.toFixed(2)].join(','))].join('\r\n'),meta.year+'_시도별_온실가스.csv','text/csv');
+get('saveHtml').onclick=()=>save(originalHtml,'index.html','text/html');
+get('codeOpen').onclick=()=>{get('codeText').value=originalHtml;set('copied','');get('codeView').showModal()};
+get('closeCode').onclick=()=>get('codeView').close();
+get('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(originalHtml);set('copied','전체 코드를 복사했어요.')}
+  catch{get('codeText').focus();get('codeText').select();set('copied',document.execCommand('copy')?'전체 코드를 복사했어요.':'선택된 코드를 직접 복사해 주세요.')}
+};
+resetOrder();render();
+let previousWidth=viz.clientWidth;
+if('ResizeObserver'in window)new ResizeObserver(()=>{if(previousWidth!==viz.clientWidth){previousWidth=viz.clientWidth;render()}}).observe(viz);
+else window.addEventListener('resize',render);
+</script>
+</body>
+</html>
